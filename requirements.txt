@@ -1,0 +1,9 @@
+vanna>=2.0.0
+python-dotenv
+pandas
+plotly
+fastapi
+uvicorn[standard]
+faker
+# --- LLM Providers ---
+openai
