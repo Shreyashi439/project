@@ -1,4 +1,4 @@
-Clinic AI Assistant
+ Clinic AI Assistant
 
 An AI-powered analytics assistant for clinic data that converts natural language questions into SQL queries, executes them securely, and returns insights with optional visualizations.
 
@@ -241,4 +241,87 @@ json
   "database": "connected",
   "agent_memory_items": count
 }
+
+
+---
+
+Architecture Overview
+
+Tech Stack
+- **Backend:** FastAPI (main.py)
+- **AI Engine:** Vanna 2.0 with Groq (Llama 3.3-70b)
+- **Database:** SQLite (Read-only for AI)
+```
+User (Frontend - index.html)
+        ↓
+FastAPI Backend (main.py)
+        ↓
+Vanna AI Agent (vanna_setup.py)
+        ↓
+Secure SQL Runner (SQLite)
+        ↓
+Database (clinic.db)
+        ↓
+    Response 
+
+
+Key Components:
+
+* Vanna Agent
+
+  * Converts natural language → SQL
+  * Uses memory for better accuracy
+
+* SecureSqliteRunner
+
+  * Blocks non-SELECT queries
+  * Prevents SQL injection & unsafe operations
+
+* FastAPI
+
+  * Handles API requests
+  * Streams AI responses
+
+
+
+---
+
+Security Features
+
+* Only `SELECT` queries allowed
+* Forbidden keywords blocked:
+
+  * INSERT, UPDATE, DELETE, DROP, etc.
+* No access to system tables (`sqlite_master`)
+* Dual validation (Agent + Backend)
+
+
+---
+
+Testing
+
+Refer to `RESULTS.md` for:
+
+* 34 test queries
+* SQL correctness
+* Accuracy validation
+
+---
+
+Status
+
+* Backend: Working
+* Database: Populated
+* AI Agent: Functional
+* Security: Enforced
+
+---
+
+Future Improvements
+
+* Add Rate Limiting
+* Add caching layer
+
+---
+
 

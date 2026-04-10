@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Clinic AI Insights</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 40px auto; padding: 20px; line-height: 1.6; background: #f4f7f6; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        input { width: 75%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; }
+        button { padding: 12px 20px; background: #2ecc71; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #27ae60; }
+        #sql { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 4px; font-family: monospace; display: none; margin-top: 20px; white-space: pre-wrap; font-size: 12px; }
+        #answer { margin-top: 25px; color: #34495e; }
+        
+        /* 2. STYLE FOR CHART CONTAINER */
+        #chart-container { margin-top: 20px; border-radius: 8px; overflow: hidden; background: white; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🏥 Clinic AI Assistant</h1>
+        <p>Ask about patients, revenue, or clinic operations.</p>
+        <input type="text" id="question" placeholder="Show me monthly revenue trend">
+        <button onclick="askAI()">Search</button>
+        
+        <h3 id="answer"></h3>
+
+        <div id="chart-container"></div>
+        
+        <div id="sql"></div>
+    </div>
+
+    <script>
+        async function askAI() {
+            const btn = document.querySelector('button');
+            btn.disabled = true;
+            const question = document.getElementById('question').value;
+            const answerEl = document.getElementById('answer');
+            const sqlEl = document.getElementById('sql');
+            const chartEl = document.getElementById('chart-container');
+            
+            console.info("ClinicAI: Sending question to server:", question);
+            
+            // Reset UI
+            answerEl.innerText = "Thinking...";
+            sqlEl.style.display = 'none';
+            chartEl.innerHTML = ""; // Clear old charts
+
+            try {
+                const res = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question })
+                });
+                const data = await res.json();
+                
+                answerEl.innerText = data.message;
+
+                // 4. CHART RENDERING LOGIC
+                if (data.chart) {
+                  const chartData = JSON.parse(data.chart);
+    // Adding {responsive: true} as the 4th argument
+                  Plotly.newPlot('chart-container', chartData.data, chartData.layout, {responsive: true});
+}
+                else if (data.rows && data.rows.length > 0 && data.columns.length >= 2) {
+                    // Fallback: If AI gave data but no chart, we build a simple Bar Chart
+                    const labels = data.rows.map(r => r[0]);
+                    const values = data.rows.map(r => r[1]);
+                    
+                    const trace = {
+                        x: labels,
+                        y: values,
+                        type: 'bar',
+                        marker: { color: '#3498db' }
+                    };
+                    
+                    const layout = {
+                        title: 'Data Visualization',
+                        margin: { t: 40, b: 80 },
+                        xaxis: { title: data.columns[0] },
+                        yaxis: { title: data.columns[1] }
+                    };
+                    
+                    Plotly.newPlot('chart-container', [trace], layout);
+                }
+
+                if(data.sql_query) {
+                    sqlEl.style.display = 'block';
+                    sqlEl.innerText = "SQL Query:\n" + data.sql_query;
+                }
+            } catch (err) {
+                answerEl.innerText = "Error connecting to AI.";
+                console.error(err);
+            }
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>

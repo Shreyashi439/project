@@ -107,7 +107,7 @@ seed_data = [
         """
     },
 
-    # 5. Total Revenue (🔥 critical)
+    # 5. Total Revenue (critical)
     {
         "question": "What is the total revenue?",
         "sql": "SELECT SUM(paid_amount) FROM invoices;"
